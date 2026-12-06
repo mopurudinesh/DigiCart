@@ -1,0 +1,77 @@
+services:
+  - type: web
+    name: digicart-mopuru-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: Backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: database
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: FRONTEND_ORIGIN
+        value: https://digicart-mopuru-store.onrender.com
+      - key: DB_SSL_MODE
+        value: REQUIRED
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_NAME
+        value: digicart_db
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_MIGRATOR_USERNAME
+        sync: false
+      - key: DB_MIGRATOR_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MAIL_HOST
+        sync: false
+      - key: MAIL_PORT
+        value: "2525"
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        value: digicart.helpdesk@gmail.com
+      - key: MAIL_SMTP_AUTH
+        value: "true"
+      - key: MAIL_SMTP_STARTTLS
+        value: "true"
+      - key: DIGICART_ADMIN_BOOTSTRAP_ENABLED
+        value: "true"
+      - key: DIGICART_ADMIN_BOOTSTRAP_FIRST_NAME
+        value: DigiCart
+      - key: DIGICART_ADMIN_BOOTSTRAP_LAST_NAME
+        value: Admin
+      - key: DIGICART_ADMIN_BOOTSTRAP_EMAIL
+        sync: false
+      - key: DIGICART_ADMIN_BOOTSTRAP_PASSWORD
+        sync: false
+
+  - type: web
+    name: digicart-mopuru-store
+    runtime: static
+    rootDir: Frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    autoDeploy: true
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://digicart-mopuru-api.onrender.com/api
+      - key: VITE_ADMIN_BASE_URL
+        value: https://digicart-mopuru-api.onrender.com/admin
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
