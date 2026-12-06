@@ -15,7 +15,7 @@ services:
       - key: COOKIE_SECURE
         value: "true"
       - key: FRONTEND_ORIGIN
-        value: https://digicart.onrender.com
+        value: https://digicart-oiom.onrender.com
       - key: DB_SSL_MODE
         value: REQUIRED
       - key: DB_HOST
