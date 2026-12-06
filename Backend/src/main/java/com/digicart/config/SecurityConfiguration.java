@@ -62,9 +62,13 @@ public class SecurityConfiguration {
     }
 
     @Bean
-    public CsrfTokenRepository csrfTokenRepository() {
+    public CsrfTokenRepository csrfTokenRepository(@Value("${digicart.cookie-secure:false}") boolean cookieSecure) {
         CookieCsrfTokenRepository repository=CookieCsrfTokenRepository.withHttpOnlyFalse();
         repository.setCookiePath("/");
+        // The Render storefront and API use different origins. Secure cross-origin
+        // fetches need a SameSite=None cookie; local HTTP keeps the Lax default.
+        repository.setCookieCustomizer(cookie -> cookie.sameSite(cookieSecure ? "None" : "Lax")
+                .secure(cookieSecure));
         return repository;
     }
 

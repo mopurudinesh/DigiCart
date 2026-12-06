@@ -91,11 +91,11 @@ public class AuthenticationService {
         String raw=encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(),claims)).getTokenValue();
         tokens.save(new StoredJwtToken(user,tokenHash.hash(raw),jti,createdAt,LocalDateTime.ofInstant(expiry,ZoneOffset.UTC)));
         response.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from("authToken",raw).httpOnly(true).secure(cookieSecure)
-                .sameSite("Lax").path("/").maxAge(TOKEN_TTL).build().toString());
+                .sameSite(cookieSecure ? "None" : "Lax").path("/").maxAge(TOKEN_TTL).build().toString());
     }
     private void clearCookie(HttpServletResponse response) {
         response.addHeader(HttpHeaders.SET_COOKIE,ResponseCookie.from("authToken","").httpOnly(true).secure(cookieSecure)
-                .sameSite("Lax").path("/").maxAge(Duration.ZERO).build().toString());
+                .sameSite(cookieSecure ? "None" : "Lax").path("/").maxAge(Duration.ZERO).build().toString());
     }
     String normalizePhone(String input) {
         if (input == null || input.isBlank()) return null;
