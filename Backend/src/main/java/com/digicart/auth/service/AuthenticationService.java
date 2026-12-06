@@ -58,7 +58,8 @@ public class AuthenticationService {
         String email=request.email().trim().toLowerCase(Locale.ROOT);
         UserAccount user=users.findByEmailIgnoreCase(email).orElse(null);
         boolean matches=passwords.matches(request.password(), user == null ? dummyHash : user.getPasswordHash());
-        if (user == null || !user.isEnabled() || !matches) throw new BadCredentialsException("Invalid email or password");
+        if (user == null) throw new AccountNotFoundException();
+        if (!user.isEnabled() || !matches) throw new BadCredentialsException("Invalid email or password");
         issueToken(user,response);
         return UserResponse.from(user);
     }
@@ -106,5 +107,6 @@ public class AuthenticationService {
         } catch (NumberParseException ex) { throw new IllegalArgumentException("Phone number is invalid"); }
     }
     public static class DuplicateAccountException extends RuntimeException { }
+    public static class AccountNotFoundException extends RuntimeException { }
     public static class AdminAccessDeniedException extends RuntimeException { }
 }

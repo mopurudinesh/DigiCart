@@ -19,6 +19,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.digicart.auth.service.AuthenticationService.DuplicateAccountException;
+import com.digicart.auth.service.AuthenticationService.AccountNotFoundException;
 import com.digicart.auth.controller.AuthenticationController.TooManyAttemptsException;
 import com.digicart.cart.service.CartService.CartProblem;
 import com.digicart.catalog.service.CatalogProblem;
@@ -42,6 +43,13 @@ public class GlobalExceptionHandler {
     ResponseEntity<ApiErrorResponse> handleCredentials(HttpServletRequest request) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ApiErrorResponse(Instant.now(), 401,
                 "INVALID_CREDENTIALS", "Invalid email or password", request.getRequestURI(), Map.of()));
+    }
+
+    @ExceptionHandler(AccountNotFoundException.class)
+    ResponseEntity<ApiErrorResponse> handleAccountNotFound(HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErrorResponse(Instant.now(), 404,
+                "ACCOUNT_NOT_FOUND", "No account found with this email. Create an account to continue.",
+                request.getRequestURI(), Map.of()));
     }
 
     @ExceptionHandler(AdminAccessDeniedException.class)
