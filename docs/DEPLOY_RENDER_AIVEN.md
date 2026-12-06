@@ -21,7 +21,7 @@ This blueprint deploys the React storefront as a Render static site and the Spri
 ## Render setup
 
 1. In the Render `DigiCart` project, choose **New** → **Blueprint** and select the GitHub repository `mopurudinesh/DigiCart`, branch `main`, and root `render.yaml`.
-2. The blueprint defines `digicart-mopuru-api` and `digicart-mopuru-store`.
+2. The blueprint defines `digicart-api` (`https://digicart-api.onrender.com`) and `digicart` (`https://digicart.onrender.com`).
 3. Set the API service's required environment values in Render's secret fields:
    - `DB_HOST`: Aiven public hostname (hostname only).
    - `DB_PORT`: Aiven public MySQL port (replace the default `3306` if Aiven shows another port).
