@@ -1,0 +1,18 @@
+# Frontend
+Frontend/node_modules/
+Frontend/dist/
+Frontend/.env
+Frontend/.env.*
+!Frontend/.env.example
+
+# Backend
+Backend/target/
+Backend/.env
+Backend/.env.*
+!Backend/.env.example
+
+# Local logs and editor files
+*.log
+.idea/
+.vscode/
+Thumbs.db

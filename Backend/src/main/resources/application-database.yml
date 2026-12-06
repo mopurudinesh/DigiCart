@@ -1,0 +1,24 @@
+spring:
+  config:
+    import: optional:file:.env.local.properties
+  datasource:
+    url: "jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:digicart_db}?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&useUnicode=true&characterEncoding=UTF-8"
+    username: ${DB_USERNAME:digicart_app}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    url: "jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:digicart_db}?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&useUnicode=true&characterEncoding=UTF-8"
+    user: ${DB_MIGRATOR_USERNAME:digicart_migrator}
+    password: ${DB_MIGRATOR_PASSWORD}
+    validate-on-migrate: true
+    baseline-on-migrate: false
+    clean-disabled: true

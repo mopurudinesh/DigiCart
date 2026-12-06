@@ -1,0 +1,20 @@
+CREATE TABLE email_otp_challenges (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    email VARCHAR(254) NOT NULL,
+    purpose VARCHAR(24) NOT NULL,
+    first_name VARCHAR(80) NULL,
+    last_name VARCHAR(80) NULL,
+    password_hash VARCHAR(255) NULL,
+    phone_number VARCHAR(20) NULL,
+    otp_hash VARCHAR(64) NOT NULL,
+    failed_attempts INT NOT NULL DEFAULT 0,
+    expires_at DATETIME(6) NOT NULL,
+    last_sent_at DATETIME(6) NOT NULL,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (id),
+    CONSTRAINT uk_email_otp_purpose UNIQUE (email, purpose),
+    CONSTRAINT chk_email_otp_purpose CHECK (purpose IN ('REGISTRATION', 'PASSWORD_RESET')),
+    CONSTRAINT chk_email_otp_attempts CHECK (failed_attempts BETWEEN 0 AND 5),
+    INDEX idx_email_otp_expiry (expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
