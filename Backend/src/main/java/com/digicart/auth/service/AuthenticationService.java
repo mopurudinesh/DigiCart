@@ -9,6 +9,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 import com.digicart.auth.dto.LoginRequest;
+import com.digicart.auth.dto.RegistrationRequest;
 import com.digicart.auth.dto.UserResponse;
 import com.digicart.auth.model.StoredJwtToken;
 import com.digicart.auth.model.UserAccount;
@@ -21,6 +22,7 @@ import com.google.i18n.phonenumbers.NumberParseException;
 import com.google.i18n.phonenumbers.PhoneNumberUtil;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
@@ -50,6 +52,18 @@ public class AuthenticationService {
             JwtEncoder encoder, JwtTokenHash tokenHash, @Value("${digicart.cookie-secure:false}") boolean cookieSecure) {
         this.users=users; this.tokens=tokens; this.passwords=passwords; this.encoder=encoder; this.tokenHash=tokenHash; this.cookieSecure=cookieSecure;
         this.dummyHash=passwords.encode(UUID.randomUUID().toString());
+    }
+
+    @Transactional
+    public UserResponse register(RegistrationRequest request) {
+        String email=request.email().trim().toLowerCase(Locale.ROOT);
+        if(users.existsByEmailIgnoreCase(email)) throw new DuplicateAccountException();
+        if(request.password().getBytes(StandardCharsets.UTF_8).length>72)
+            throw new IllegalArgumentException("Password must be no longer than 72 UTF-8 bytes");
+        UserAccount account=new UserAccount(request.firstName().trim(),request.lastName().trim(),email,
+                passwords.encode(request.password()),normalizePhone(request.phoneNumber()),UserRole.CUSTOMER);
+        try { return UserResponse.from(users.saveAndFlush(account)); }
+        catch(DataIntegrityViolationException exception) { throw new DuplicateAccountException(); }
     }
 
     @Transactional

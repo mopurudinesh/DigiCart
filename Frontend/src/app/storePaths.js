@@ -12,7 +12,6 @@ export const storePaths = {
   product: (productId) => `${base}/product/${encodeURIComponent(productId)}`,
   login: `${base}/login`,
   register: `${base}/register`,
-  verifyEmail: `${base}/verify-email`,
   forgotPassword: `${base}/forgot-password`,
   account: `${base}/account`,
   wishlist: `${base}/wishlist`,

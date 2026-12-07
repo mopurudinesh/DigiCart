@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link as RouterLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
 import { Alert, Box, Button, Container, Divider, IconButton, InputAdornment, Link, Paper, Stack, TextField, Typography } from '@mui/material'
 import Visibility from '@mui/icons-material/Visibility'
 import VisibilityOff from '@mui/icons-material/VisibilityOff'
@@ -32,7 +32,7 @@ export function LoginPage() {
 }
 export function RegisterPage() {
   const { register }=useAuth(); const nav=useNavigate(); const [error,setError]=useState(''); const [busy,setBusy]=useState(false); const [showPassword,setShowPassword]=useState(false)
-  async function submit(e){e.preventDefault();setBusy(true);setError('');const d=new FormData(e.currentTarget);if(d.get('password')!==d.get('confirmPassword')){setError('Passwords do not match.');setBusy(false);return}const values={firstName:d.get('firstName'),lastName:d.get('lastName'),email:d.get('email'),password:d.get('password'),phoneNumber:d.get('phoneNumber')||null};try{await register(values);nav(`${storePaths.verifyEmail}?email=${encodeURIComponent(values.email)}`,{replace:true})}catch(err){setError(err.message||'Unable to start registration.')}finally{setBusy(false)}}
+  async function submit(e){e.preventDefault();setBusy(true);setError('');const d=new FormData(e.currentTarget);if(d.get('password')!==d.get('confirmPassword')){setError('Passwords do not match.');setBusy(false);return}const values={firstName:d.get('firstName'),lastName:d.get('lastName'),email:d.get('email'),password:d.get('password'),phoneNumber:d.get('phoneNumber')||null};try{await register(values);nav(storePaths.login,{replace:true,state:{message:'Account created. Sign in with your new account.'}})}catch(err){setError(err.message||'Unable to create account.')}finally{setBusy(false)}}
   return <AuthLayout eyebrow="Join DigiCart" title="Create account"
     footer={<Typography align="center" variant="body2">Already a member? <Link component={RouterLink} to={storePaths.login} underline="hover">Sign in</Link></Typography>}>
     <Stack component="form" spacing={1.75} onSubmit={submit}>{error&&<Alert severity="error">{error}</Alert>}
@@ -61,25 +61,6 @@ function useResendCountdown() {
   const [seconds,setSeconds]=useState(60)
   useEffect(()=>{if(seconds<=0)return undefined;const timer=window.setTimeout(()=>setSeconds(value=>value-1),1000);return()=>window.clearTimeout(timer)},[seconds])
   return [seconds,()=>setSeconds(60)]
-}
-
-export function VerifyEmailPage() {
-  const [params]=useSearchParams(); const nav=useNavigate(); const [email,setEmail]=useState(params.get('email')||'');
-  const [otp,setOtp]=useState(''); const [error,setError]=useState(''); const [busy,setBusy]=useState(false); const [verified,setVerified]=useState(false);
-  const [seconds,restartCountdown]=useResendCountdown()
-  useEffect(()=>{if(!verified)return undefined;const timer=window.setTimeout(()=>nav(storePaths.login,{replace:true,state:{message:'Registration successful. Your email is verified; please sign in.'}}),2200);return()=>window.clearTimeout(timer)},[verified,nav])
-  async function verify(event){event.preventDefault();setBusy(true);setError('');try{await apiClient.request('/auth/register/verify',{method:'POST',body:{email,otp}});setVerified(true)}catch(err){setError(err.message||'That code could not be verified.')}finally{setBusy(false)}}
-  async function resend(){setBusy(true);setError('');try{await apiClient.request('/auth/register/resend',{method:'POST',body:{email}});restartCountdown()}catch(err){setError(err.message||'Could not resend the code.')}finally{setBusy(false)}}
-  return <AuthLayout eyebrow="Email verification" title={verified?'Registration successful':'Verify your email'} subtitle={verified?undefined:'Enter the 6-digit code we sent to your email address.'}
-    footer={!verified&&<Typography align="center" variant="body2">Already a member? <Link component={RouterLink} to={storePaths.login} underline="hover">Sign in</Link></Typography>}>
-    {verified?<><OtpSuccess title="Successfully registered" message="Your email is verified. Taking you to sign in…"/><Link className="otp-back-link" component={RouterLink} to={storePaths.login} state={{message:'Registration successful. Your email is verified; please sign in.'}}>Go to sign in now</Link></>:<Stack component="form" spacing={1.75} onSubmit={verify}>
-      {error&&<Alert severity="error">{error}</Alert>}
-      <TextField label="Email address" type="email" value={email} onChange={event=>setEmail(event.target.value)} autoComplete="email" required fullWidth />
-      <TextField label="Verification code" value={otp} onChange={event=>setOtp(event.target.value.replace(/\D/g,'').slice(0,6))} inputProps={{inputMode:'numeric',maxLength:6,pattern:'[0-9]{6}',autoComplete:'one-time-code'}} required fullWidth />
-      <Button type="submit" variant="contained" size="large" disabled={busy||otp.length!==6}>{busy?'Verifying…':'Verify email'}</Button>
-      <Typography className="otp-resend-prompt" variant="body2">{seconds>0?`Resend code in ${seconds}s`:<Button type="button" variant="text" onClick={resend} disabled={busy}>Resend code</Button>}</Typography>
-    </Stack>}
-  </AuthLayout>
 }
 
 export function ForgotPasswordPage() {

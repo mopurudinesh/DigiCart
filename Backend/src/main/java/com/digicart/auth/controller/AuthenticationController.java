@@ -3,10 +3,8 @@ package com.digicart.auth.controller;
 import com.digicart.auth.dto.LoginRequest;
 import com.digicart.auth.dto.OtpRequests.EmailRequest;
 import com.digicart.auth.dto.OtpRequests.MessageResponse;
-import com.digicart.auth.dto.OtpRequests.OtpAcceptedResponse;
 import com.digicart.auth.dto.OtpRequests.PasswordResetRequest;
 import com.digicart.auth.dto.RegistrationRequest;
-import com.digicart.auth.dto.OtpRequests.VerifyEmailRequest;
 import com.digicart.auth.dto.UserResponse;
 import com.digicart.auth.security.AuthenticatedUser;
 import com.digicart.auth.service.AuthRateLimiter;
@@ -39,21 +37,10 @@ public class AuthenticationController {
     public CsrfResponse csrf(CsrfToken token) { return new CsrfResponse(token.getToken()); }
     public record CsrfResponse(String token) { }
 
-    @PostMapping("/users/register") @ResponseStatus(HttpStatus.ACCEPTED)
-    public OtpAcceptedResponse register(@Valid @RequestBody RegistrationRequest request, HttpServletRequest http) {
+    @PostMapping("/users/register") @ResponseStatus(HttpStatus.CREATED)
+    public UserResponse register(@Valid @RequestBody RegistrationRequest request, HttpServletRequest http) {
         if(!limiter.allow("register",http,5,3600)) throw new TooManyAttemptsException();
-        return emailOtp.requestRegistration(request);
-    }
-    @PostMapping("/auth/register/resend") @ResponseStatus(HttpStatus.ACCEPTED)
-    public OtpAcceptedResponse resendRegistration(@Valid @RequestBody EmailRequest request,HttpServletRequest http) {
-        if(!limiter.allow("register-resend",http,5,3600)) throw new TooManyAttemptsException();
-        return emailOtp.resendRegistration(request.email());
-    }
-    @PostMapping("/auth/register/verify")
-    public MessageResponse verifyRegistration(@Valid @RequestBody VerifyEmailRequest request,HttpServletRequest http) {
-        if(!limiter.allow("register-verify",http,10,900)) throw new TooManyAttemptsException();
-        emailOtp.verifyRegistration(request.email(),request.otp());
-        return new MessageResponse("Email verified. Your customer account is ready; please sign in.");
+        return authentication.register(request);
     }
     @PostMapping("/auth/password-reset/request") @ResponseStatus(HttpStatus.ACCEPTED)
     public OtpAcceptedResponse requestPasswordReset(@Valid @RequestBody EmailRequest request,HttpServletRequest http) {

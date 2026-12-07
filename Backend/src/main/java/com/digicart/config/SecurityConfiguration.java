@@ -47,7 +47,7 @@ public class SecurityConfiguration {
                                 HttpStatus.FORBIDDEN, "ACCESS_DENIED", "You do not have permission to access this resource")))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/health", "/api/auth/csrf", "/api/auth/login", "/api/auth/admin/login", "/api/users/register",
-                                "/api/auth/register/**", "/api/auth/password-reset/**",
+                                "/api/auth/password-reset/**",
                                 "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/api/products/*/reviews/mine").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/media/**").permitAll()

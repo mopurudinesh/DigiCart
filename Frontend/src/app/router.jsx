@@ -4,7 +4,7 @@ import { ProtectedRoute } from '../auth/RouteGuards.jsx'
 import { AdminRoute } from '../auth/AdminRoute.jsx'
 import { AccountPage, AdminDashboardPage, AdminLoginPage, CartPage, CategoryPage,
   AddressBookPage, CheckoutSuccessPage, ForgotPasswordPage, HomePage, LoginPage, NotFoundPage, OrderDetailsPage,
-  OrdersPage, ProductDetailsPage, RegisterPage, RouteLoading, SearchPage, VerifyEmailPage, WishlistPage } from './routePages.jsx'
+  OrdersPage, ProductDetailsPage, RegisterPage, RouteLoading, SearchPage, WishlistPage } from './routePages.jsx'
 import { storePaths } from './storePaths.js'
 
 const show = (page) => <Suspense fallback={<RouteLoading />}>{page}</Suspense>
@@ -43,7 +43,7 @@ export const router = createBrowserRouter([
   { path: '/DigiCart/product/:productId', element: show(<ProductDetailsPage />) },
   { path: '/DigiCart/login', element: show(<LoginPage />) },
   { path: '/DigiCart/register', element: show(<RegisterPage />) },
-  { path: '/DigiCart/verify-email', element: show(<VerifyEmailPage />) },
+  { path: '/DigiCart/verify-email', element: <Navigate to={storePaths.register} replace /> },
   { path: '/DigiCart/forgot-password', element: show(<ForgotPasswordPage />) },
   { element: <ProtectedRoute />, children: [
     { path: '/DigiCart/account', element: show(<AccountPage />) },
@@ -67,7 +67,7 @@ export const router = createBrowserRouter([
   { path: '/product/:productId', element: <LegacyProductRedirect /> },
   { path: '/login', element: <LegacyPathRedirect to={storePaths.login} /> },
   { path: '/register', element: <LegacyPathRedirect to={storePaths.register} /> },
-  { path: '/verify-email', element: <LegacyPathRedirect to={storePaths.verifyEmail} /> },
+  { path: '/verify-email', element: <Navigate to={storePaths.register} replace /> },
   { path: '/forgot-password', element: <LegacyPathRedirect to={storePaths.forgotPassword} /> },
   { path: '/account', element: <LegacyPathRedirect to={storePaths.account} /> },
   { path: '/cart', element: <LegacyPathRedirect to={storePaths.cart} /> },

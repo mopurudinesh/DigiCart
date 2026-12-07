@@ -12,15 +12,12 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.digicart.auth.dto.OtpRequests.OtpAcceptedResponse;
-import com.digicart.auth.dto.RegistrationRequest;
-import com.digicart.auth.dto.UserResponse;
 import com.digicart.auth.model.EmailOtpChallenge;
 import com.digicart.auth.model.OtpPurpose;
 import com.digicart.auth.model.UserAccount;
@@ -40,67 +37,17 @@ public class EmailOtpService {
     private final UserAccountRepository users;
     private final StoredJwtTokenRepository tokens;
     private final PasswordEncoder passwords;
-    private final AuthenticationService authentication;
     private final OtpMailService mail;
     private final byte[] otpHashKey;
 
     public EmailOtpService(EmailOtpChallengeRepository challenges, UserAccountRepository users,
-            StoredJwtTokenRepository tokens, PasswordEncoder passwords, AuthenticationService authentication,
-            OtpMailService mail, @Value("${JWT_SECRET:}") String jwtSecret) {
+            StoredJwtTokenRepository tokens, PasswordEncoder passwords, OtpMailService mail,
+            @Value("${JWT_SECRET:}") String jwtSecret) {
         this.challenges=challenges; this.users=users; this.tokens=tokens; this.passwords=passwords;
-        this.authentication=authentication; this.mail=mail;
+        this.mail=mail;
         try { this.otpHashKey=Base64.getDecoder().decode(jwtSecret); }
         catch (IllegalArgumentException exception) { throw new IllegalStateException("JWT_SECRET is not valid Base64",exception); }
         if (otpHashKey.length<32) throw new IllegalStateException("JWT_SECRET must contain at least 32 random bytes");
-    }
-
-    @Transactional
-    public OtpAcceptedResponse requestRegistration(RegistrationRequest request) {
-        LocalDateTime now=now(); cleanup(now);
-        String email=normalizeEmail(request.email());
-        if(users.existsByEmailIgnoreCase(email)) throw new AuthenticationService.DuplicateAccountException();
-        if(request.password().getBytes(StandardCharsets.UTF_8).length>72)
-            throw new IllegalArgumentException("Password must be no longer than 72 UTF-8 bytes");
-        String phone=authentication.normalizePhone(request.phoneNumber());
-        String otp=newOtp(); String hash=hashOtp(email,OtpPurpose.REGISTRATION,otp);
-        var existing=challenges.findForUpdate(email,OtpPurpose.REGISTRATION);
-        if(existing.isPresent()) {
-            EmailOtpChallenge challenge=existing.get(); enforceResendDelay(challenge,now);
-            challenge.replaceRegistration(request.firstName().trim(),request.lastName().trim(),passwords.encode(request.password()),phone,
-                    hash,now.plusMinutes(OTP_TTL_MINUTES),now);
-            sendOrDiscard(challenge,otp);
-        } else {
-            EmailOtpChallenge challenge=new EmailOtpChallenge(email,OtpPurpose.REGISTRATION,request.firstName().trim(),
-                    request.lastName().trim(),passwords.encode(request.password()),phone,hash,now.plusMinutes(OTP_TTL_MINUTES),now);
-            challenges.saveAndFlush(challenge); sendOrDiscard(challenge,otp);
-        }
-        return new OtpAcceptedResponse("We sent a verification code to your email address.",OTP_TTL_MINUTES*60);
-    }
-
-    @Transactional
-    public OtpAcceptedResponse resendRegistration(String inputEmail) {
-        LocalDateTime now=now(); cleanup(now);
-        String email=normalizeEmail(inputEmail);
-        EmailOtpChallenge challenge=challenges.findForUpdate(email,OtpPurpose.REGISTRATION)
-                .orElseThrow(()->new OtpProblem(HttpStatus.BAD_REQUEST,"VERIFICATION_NOT_FOUND","Start registration again to request a new code."));
-        enforceResendDelay(challenge,now);
-        String otp=newOtp(); challenge.replaceCode(hashOtp(email,OtpPurpose.REGISTRATION,otp),now.plusMinutes(OTP_TTL_MINUTES),now);
-        sendOrDiscard(challenge,otp);
-        return new OtpAcceptedResponse("We sent a new verification code to your email address.",OTP_TTL_MINUTES*60);
-    }
-
-    @Transactional(noRollbackFor=OtpProblem.class)
-    public UserResponse verifyRegistration(String inputEmail,String otp) {
-        LocalDateTime now=now(); String email=normalizeEmail(inputEmail);
-        EmailOtpChallenge challenge=requireValidChallenge(email,OtpPurpose.REGISTRATION,otp,now);
-        if(users.existsByEmailIgnoreCase(email)) throw new AuthenticationService.DuplicateAccountException();
-        UserAccount user;
-        try {
-            user=users.saveAndFlush(new UserAccount(challenge.getFirstName(),challenge.getLastName(),email,
-                    challenge.getPasswordHash(),challenge.getPhoneNumber(),UserRole.CUSTOMER));
-        } catch(DataIntegrityViolationException exception) { throw new AuthenticationService.DuplicateAccountException(); }
-        challenges.delete(challenge);
-        return UserResponse.from(user);
     }
 
     @Transactional(noRollbackFor=OtpProblem.class)
@@ -149,7 +96,7 @@ public class EmailOtpService {
     }
 
     private void sendOrDiscard(EmailOtpChallenge challenge,String otp) {
-        try { mail.send(challenge.getEmail(),otp,challenge.getPurpose(),OTP_TTL_MINUTES); }
+        try { mail.send(challenge.getEmail(),otp,OTP_TTL_MINUTES); }
         catch(OtpProblem exception) { challenges.delete(challenge); throw exception; }
     }
     private void enforceResendDelay(EmailOtpChallenge challenge,LocalDateTime now) {
