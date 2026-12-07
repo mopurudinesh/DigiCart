@@ -7,12 +7,13 @@ import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded'
 import { useAuth } from '../auth/useAuth.js'
 import { apiClient } from '../api/client.js'
 import { storePaths } from '../app/storePaths.js'
+import BrandLogo from '../components/brand/BrandLogo.jsx'
 
 function AuthLayout({ eyebrow, title, subtitle, children, footer }) {
   const isLogin = title === 'Sign in'
   return <Box className="auth-page"><Container maxWidth={isLogin ? 'xs' : 'sm'}>
     <Paper className={`auth-card${isLogin ? ' auth-card--login' : ''}`} elevation={0}>
-      <Link component={RouterLink} to={storePaths.home} underline="none" className="auth-brand">DigiCart</Link>
+      <Link component={RouterLink} to={storePaths.home} underline="none" className="auth-brand" aria-label="DigiCart home"><BrandLogo className="auth-brand-image" /></Link>
       <Typography className="eyebrow">{eyebrow}</Typography><Typography variant="h4" className="auth-title">{title}</Typography>
       {subtitle && <Typography className="auth-subtitle" color="text.secondary">{subtitle}</Typography>}{children}<Divider sx={{ my: 2 }} />{footer}
     </Paper>

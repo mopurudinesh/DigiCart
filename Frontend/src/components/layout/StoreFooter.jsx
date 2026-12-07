@@ -1,6 +1,7 @@
 import { Box, Button, Container, Link, Stack, Typography } from '@mui/material'
 import { Link as RouterLink } from 'react-router-dom'
 import { storePaths } from '../../app/storePaths.js'
+import BrandLogo from '../brand/BrandLogo.jsx'
 
 const groups = [
   { title: 'SHOP', links: [{ label: 'Footwear', to: storePaths.shop('Footwear') }, { label: 'Watches', to: storePaths.shop('Watches') }, { label: 'New arrivals', to: storePaths.newArrivals }, { label: 'Best sellers', to: storePaths.bestSellers }, { label: 'Offers', to: storePaths.offers }] },
@@ -15,7 +16,7 @@ export default function StoreFooter() {
       <Container maxWidth="lg">
         <Box className="store-footer-main">
           <Box className="store-footer-about">
-            <Link component={RouterLink} to={storePaths.home} underline="none" className="store-footer-brand">DigiCart</Link>
+            <Link component={RouterLink} to={storePaths.home} underline="none" className="store-footer-brand" aria-label="DigiCart home"><BrandLogo className="store-footer-brand-image" /></Link>
             <Typography variant="body2">A considered collection of footwear and watches for everyday style.</Typography>
           </Box>
           {groups.map((group) => (

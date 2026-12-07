@@ -14,6 +14,7 @@ import { catalogApi } from '../../api/catalogApi.js'
 import { useAuth } from '../../auth/useAuth.js'
 import { useCart } from '../../cart/useCart.js'
 import { storePaths } from '../../app/storePaths.js'
+import BrandLogo from '../brand/BrandLogo.jsx'
 
 const RECENT_SEARCHES_KEY = 'digicart.recentSearches'
 
@@ -89,8 +90,7 @@ export default function StoreHeader() {
       <Box className="store-announcement" role="note">Footwear &amp; watches, thoughtfully chosen for every day.</Box>
       <Container maxWidth="lg" className="header-inner">
         <Link component={RouterLink} to={storePaths.home} underline="none" className="store-brand" aria-label="DigiCart home">
-          <span className="store-brand-mark" aria-hidden="true">D</span>
-          <Typography component="span" variant="h6" className="brand-name">DigiCart</Typography>
+          <BrandLogo className="store-brand-image" />
         </Link>
 
         <Box component="form" className="header-search-wrap" onSubmit={search} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) window.setTimeout(() => setSearchOpen(false), 120) }} role="search">
