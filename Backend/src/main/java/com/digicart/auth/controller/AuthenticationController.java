@@ -3,6 +3,7 @@ package com.digicart.auth.controller;
 import com.digicart.auth.dto.LoginRequest;
 import com.digicart.auth.dto.OtpRequests.EmailRequest;
 import com.digicart.auth.dto.OtpRequests.MessageResponse;
+import com.digicart.auth.dto.OtpRequests.OtpAcceptedResponse;
 import com.digicart.auth.dto.OtpRequests.PasswordResetRequest;
 import com.digicart.auth.dto.RegistrationRequest;
 import com.digicart.auth.dto.UserResponse;
